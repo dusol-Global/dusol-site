@@ -1,7 +1,7 @@
 ---
 titre: Des sols sains pour des villes saines
 date: 2025-12-05
-etiquette: Décembre 2025 · Journée mondiale des sols
+etiquette: Journée mondiale des sols
 photo: /img/equipe.jpg
 description_photo: Les ambassadeurs DuSol avec des jeunes.
 citation: Protéger le sol, c'est protéger nos communautés, nos villes et notre avenir commun.

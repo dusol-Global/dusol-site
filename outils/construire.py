@@ -80,7 +80,7 @@ def image_valable(src):
 
 SITE = lire_yaml("site.yml")
 
-# Ordre de lecture du site : sert au menu, au pied de page, au lien « Poursuivre » et au plan du site.
+# Ordre de lecture du site : sert au menu, au pied de page, au plan du site.
 PAGES = [
     ("index", "Accueil"),
     ("qui-sommes-nous", "Qui sommes-nous"),
@@ -105,8 +105,8 @@ PLATEFORMES = {
     "tiktok": ("TikTok", "i-tt"),
     "x": ("X", "i-x"),
 }
-# Une adresse vide dans site.yml affiche l'icône grisée « bientôt disponible ».
-RESEAUX = [("X (Twitter)" if cle == "x" else nom, icone, (SITE.get("reseaux") or {}).get(cle) or None)
+# Un réseau dont l'adresse est vide dans site.yml n'est pas affiché.
+RESEAUX = [(nom, icone, (SITE.get("reseaux") or {}).get(cle) or None)
            for cle, (nom, icone) in PLATEFORMES.items()]
 TELEPHONES = [str(t).strip() for t in SITE.get("telephones") or []]
 
@@ -120,23 +120,14 @@ def lien(page):
     return "./" if page == "index" else f"{page}.html"
 
 
-def reseaux(style):
-    items = []
-    for nom, icone, url in RESEAUX:
-        svg = f'<svg aria-hidden="true"><use href="#{icone}"/></svg>'
-        if url:
-            items.append(f'<li><a href="{url}" target="_blank" rel="noopener" aria-label="DuSol sur {nom} (nouvel onglet)" title="{nom}">{svg}</a></li>')
-        else:
-            items.append(f'<li><span class="bientot" role="img" aria-label="{nom} : bientôt disponible" title="{nom} : bientôt">{svg}</span></li>')
-    return f'<ul class="reseaux {style}">{"".join(items)}</ul>'
+def reseaux():
+    items = "".join(
+        f'<li><a href="{url}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#{icone}"/></svg>{nom}</a></li>'
+        for nom, icone, url in RESEAUX if url)
+    return f'<ul class="reseaux">{items}</ul>'
 
 
 SPRITE = (RACINE / "outils" / "icones.svg").read_text().strip()
-
-JEU = '''<canvas id="semis" aria-hidden="true"></canvas>
-<div class="main-semeur" id="semeur" aria-hidden="true"><span class="anneau"></span><span class="graine"></span></div>
-<div class="potager" id="potager" aria-hidden="true"><span class="pastille"><svg viewBox="0 0 20 20"><path d="M10 17V9" stroke="#F5F1E8" stroke-width="1.8" stroke-linecap="round"/><path d="M10 10C10 6 7 4 3.5 4 3.5 7.5 6 10 10 10z" fill="#9BC27E"/><path d="M10 9c0-3.5 2.6-5.5 6.5-5.5 0 3.5-2.5 5.5-6.5 5.5z" fill="#DFA851"/></svg></span><span id="pot-txt">Déplacez la souris pour semer</span><span class="jauge-pot"><i id="pot-j"></i></span></div>'''
-
 
 def entete(page):
     items = []
@@ -144,72 +135,89 @@ def entete(page):
         courant = ' aria-current="page"' if p == page else ""
         items.append(f'<li><a href="{lien(p)}"{courant}>{NOMS[p]}</a></li>')
     courant = ' aria-current="page"' if page == "faire-un-don" else ""
-    items.append(f'<li class="cta"><a href="faire-un-don.html"{courant}>Faire un don</a></li>')
-    return f'''<header class="site" id="entete">
+    items.append(f'<li><a class="bouton don" href="faire-un-don.html"{courant}>Faire un don</a></li>')
+    return f'''<header class="entete">
   <div class="wrap">
-    <a class="brand" href="./" aria-label="DuSol, page d'accueil"><img src="logos/dusol-blanc.svg" alt="DuSol" width="160" height="50"></a>
-    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-main">Menu</button>
-    <nav class="main" id="nav-main" aria-label="Navigation principale">
+    <a class="marque" href="./"><img src="logos/dusol-couleur.svg" alt="DuSol, accueil" width="173" height="54"></a>
+    <button class="ouvre-menu" id="ouvre-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Navigation principale">
       <ul>{"".join(items)}</ul>
     </nav>
   </div>
-  <div class="lecture" aria-hidden="true"><i id="lecture"></i></div>
 </header>'''
 
 
 def pied():
-    return f'''<footer class="strate site">
+    pages = ["qui-sommes-nous", "domaines", "programmes", "ou-nous-agissons", "odd", "actualites", "s-engager", "faire-un-don", "contact"]
+    liens = "".join(f'<li><a href="{lien(p)}">{NOMS[p]}</a></li>' for p in pages)
+    numeros = "".join(f"<li>{tel(n, 'num')}</li>" for n in TELEPHONES)
+    return f'''<footer class="pied">
   <div class="wrap">
-    <p class="devise">Gardiens des <em>Terres,</em><br>Bâtisseurs d'Avenir.</p>
     <div class="haut">
       <div>
-        <img class="logo" src="logos/dusol-blanc.svg" alt="DuSol" width="186" height="58" loading="lazy">
-        <p class="slogan">Gestion durable des sols pour un avenir résilient.</p>
-        <div class="pied-reseaux">{reseaux("sombre")}</div>
+        <img class="logo" src="logos/dusol-blanc.svg" alt="DuSol" width="205" height="64" loading="lazy">
+        <p class="devise">Gardiens des Terres,<br>Bâtisseurs d'Avenir</p>
       </div>
-      <nav aria-label="Le réseau"><h2>DuSol</h2><ul><li><a href="qui-sommes-nous.html">Qui sommes-nous</a></li><li><a href="domaines.html">Domaines d'action</a></li><li><a href="programmes.html">Programmes</a></li><li><a href="ou-nous-agissons.html">Où nous agissons</a></li><li><a href="odd.html">Objectifs de développement durable</a></li></ul></nav>
-      <nav aria-label="Agir"><h2>Agir</h2><ul><li><a href="faire-un-don.html">Faire un don</a></li><li><a href="s-engager.html">Devenir ambassadeur</a></li><li><a href="s-engager.html#partenaire">Devenir partenaire</a></li><li><a href="actualites.html">Actualités et vidéos</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
-      <div><h2>DuSol Togo</h2><ul><li><a href="mailto:{attr(SITE["courriel"])}">{esc(SITE["courriel"])}</a></li>{"".join("<li>" + tel(n, "num") + "</li>" for n in TELEPHONES)}<li>{esc(SITE.get("siege"))}</li></ul></div>
+      <nav aria-label="Pages du site"><ul>{liens}</ul></nav>
+      <div>
+        <h2>DuSol Togo</h2>
+        <ul><li>{esc(SITE.get("siege"))}</li><li><a href="mailto:{attr(SITE["courriel"])}">{esc(SITE["courriel"])}</a></li>{numeros}</ul>
+        {reseaux()}
+      </div>
     </div>
-    <div class="bas"><span>© <span class="num">{date.today().year}</span> DuSol Sustainable Network · Branche Togo : DuSol Togo, Lomé</span><a href="mentions-legales.html">Mentions légales et confidentialité</a></div>
+    <div class="bas"><span>© {date.today().year} DuSol Sustainable Network</span><a href="mentions-legales.html">Mentions légales et confidentialité</a></div>
   </div>
 </footer>'''
 
 
-def hero_page(m):
+def titre_page(m):
     h = m["hero"]
     parent = f'<li><a href="{lien(h["parent"])}">{NOMS[h["parent"]]}</a></li>' if h.get("parent") else ""
-    fil = f'<nav class="fil" aria-label="Fil d\'Ariane"><ol><li><a href="./">Accueil</a></li>{parent}<li aria-current="page">{h.get("fil", NOMS.get(m["page"], ""))}</li></ol></nav>'
-    lignes = "".join(f'<span class="l"><span style="--d:{.12 + i * .12:.2f}s">{l}</span></span>' for i, l in enumerate(h["h1"]))
+    fil = f'<nav class="fil" aria-label="Fil d\'Ariane"><ol><li><a href="./">Accueil</a></li>{parent}<li aria-current="page">{h.get("fil") or NOMS.get(m["page"], "")}</li></ol></nav>'
     chapo = f'<p class="chapo">{h["chapo"]}</p>' if h.get("chapo") else ""
-    court = " court" if h.get("court") else ""
-    return f'''<section class="hero-page{court} semer">
-  <div class="fond"><img src="{h["photo"]}" alt="" fetchpriority="high"></div>
+    photo, classe = "", " sans-photo"
+    if h.get("photo"):
+        classe = ""
+        legende = f'<figcaption>{h["legende"]}</figcaption>' if h.get("legende") else ""
+        photo = f'\n      <figure><img src="{h["photo"]}" alt="{attr(h.get("alt"))}" fetchpriority="high">{legende}</figure>'
+    return f'''<div class="titre-page{classe}">
   <div class="wrap">
     {fil}
-    <p class="rubrique">{h["rubrique"]}</p>
-    <h1>{lignes}</h1>
-    {chapo}
+    <div class="grille">
+      <div><h1>{h["h1"]}</h1>{chapo}</div>{photo}
+    </div>
   </div>
-  {('<p class="credit">' + h["legende"] + '</p>') if h.get("legende") else ""}
-</section>'''
+</div>'''
 
 
-def poursuivre(m):
-    suite = m.get("suite")
-    if not suite:
-        return ""
-    return f'''<nav class="poursuivre" aria-label="Page suivante">
-  <a class="wrap" href="{lien(suite)}">
-    <span class="k">Poursuivre</span>
-    <span class="t">{NOMS[suite]}</span>
-    <span class="fleche" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 24h30M28 13l11 11-11 11"/></svg></span>
-  </a>
-</nav>'''
+
+
+
+REDUITES = RACINE / "medias" / "reduites"
+REDUITES_UTILES = set()
+
+
+def versions_reduites(chemin, largeur):
+    """Copies WebP d'une photo, en 800 et 1400 px de large, pour les téléphones et les connexions lentes."""
+    empreinte = hashlib.sha1(chemin.read_bytes()).hexdigest()[:8]
+    sources = []
+    for cible in (800, 1400):
+        if largeur <= cible:
+            continue
+        f = REDUITES / f"{chemin.stem}-{empreinte}-{cible}.webp"
+        REDUITES_UTILES.add(f.name)
+        if not f.exists():
+            REDUITES.mkdir(parents=True, exist_ok=True)
+            with Image.open(chemin) as im:
+                im = im.convert("RGB")
+                im.thumbnail((cible, cible * 3))
+                im.save(f, quality=78, method=6)
+        sources.append(f"medias/reduites/{f.name} {cible}w")
+    return ", ".join(sources)
 
 
 def dimensions(corps):
-    """Ajoute largeur et hauteur aux images locales, pour éviter les sauts de mise en page."""
+    """Complète les images locales : largeur et hauteur (pas de saut de mise en page) et versions réduites."""
     def ajoute(mo):
         balise = mo.group(0)
         if " width=" in balise:
@@ -222,9 +230,23 @@ def dimensions(corps):
             return balise
         with Image.open(f) as im:
             w, h = im.size
+        attributs = f' width="{w}" height="{h}"'
+        if f.suffix.lower() in (".jpg", ".jpeg") and w > 800:
+            tailles = "" if " sizes=" in balise else ' sizes="(max-width: 860px) 100vw, 640px"'
+            attributs += f' srcset="{versions_reduites(f, w)}"{tailles}'
         debut = balise[:-2].rstrip() if balise.endswith("/>") else balise[:-1]
-        return debut + f' width="{w}" height="{h}">'
+        return debut + attributs + ">"
     return re.sub(r"<img\b[^>]*>", ajoute, corps)
+
+
+def typographie(page_html):
+    """Apostrophes et espaces insécables à la française, dans le texte seulement (pas dans les balises ni les scripts)."""
+    morceaux = re.split(r"(<(?:script|style)\b.*?</(?:script|style)>|<[^>]+>)", page_html, flags=re.S)
+    for i in range(0, len(morceaux), 2):
+        t = re.sub(r"(?<=\w)'(?=\w)", "’", morceaux[i])
+        t = re.sub(r" (?=[:;?!»%])", "\u00a0", t)
+        morceaux[i] = t.replace("« ", "«\u00a0")
+    return "".join(morceaux)
 
 
 # ---------- Contenus modifiables : événement, actualités, vidéos ----------
@@ -243,54 +265,47 @@ def instant(valeur):
     return d.replace(tzinfo=None)
 
 
-def evenement_tete(ev, ancre):
-    debut, fin = instant(ev["debut"]), instant(ev["fin"])
-    id_ancre = ' id="jms-2026"' if ancre else ""
-    return f'''<section class="strate jms bande"{id_ancre}>
-  <canvas id="pluie" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="grille">
-      <div class="monte-in">
-        <p class="rubrique">À la une · {esc(ev["nom"])}</p>
-        <div class="date num" aria-label="{debut.day} {MOIS[debut.month - 1]}">{debut.day:02d}<span>.{debut.month:02d}</span></div>
-        <p class="jour">{esc(ev["date_affichee"])} · {esc(ev["lieu"])}</p>
-        <div class="compte num" aria-label="Temps restant avant la journée" data-debut="{debut.isoformat()}Z" data-fin="{fin.isoformat()}Z" data-en-cours="{attr(ev.get("message_en_cours"))}" data-termine="{attr(ev.get("message_termine"))}">
-          <div><b id="cj">0</b><span>jours</span></div>
-          <div><b id="ch">00</b><span>heures</span></div>
-          <div><b id="cm">00</b><span>minutes</span></div>
-          <div><b id="cs">00</b><span>secondes</span></div>
-        </div>
-      </div>
-      <div class="monte-in">
-        <h2>{esc(ev["theme"])}</h2>'''
-
-
 def evenement_accueil():
     ev = EVENEMENT
     if not ev.get("afficher_accueil", True):
         return ""
-    return evenement_tete(ev, False) + f'''
-        <div class="txt">
+    return f'''<section class="section vert evenement">
+  <div class="wrap cote inverse">
+    <div>
+      <p class="quand">{esc(ev["nom"])}</p>
+      <h2>{esc(ev["theme"])}</h2>
+      {evenement_etat()}
+    </div>
+    <div class="texte">
 {paragraphes(ev.get("resume_accueil"))}
-        </div>
-        <div class="btns" style="margin-top:28px"><a class="btn or" href="actualites.html#jms-2026">Découvrir le programme</a></div>
-      </div>
+      <p><a class="suite" href="actualites.html#jms-2026">Le programme de la journée</a></p>
     </div>
   </div>
 </section>
 '''
 
 
+def evenement_etat():
+    """Date et lieu, puis « Dans N jours », « En ce moment » ou « Terminé », mis à jour par le navigateur."""
+    ev = EVENEMENT
+    debut, fin = instant(ev["debut"]), instant(ev["fin"])
+    return (f'<p class="etat">{esc(ev["date_affichee"])}, {esc(ev["lieu"])}</p>'
+            f'<p class="discret" data-debut="{debut.isoformat()}Z" data-fin="{fin.isoformat()}Z" '
+            f'data-en-cours="{attr(ev.get("message_en_cours"))}" data-termine="{attr(ev.get("message_termine"))}"></p>')
+
+
 def evenement_complet():
     ev = EVENEMENT
-    tags = "".join(f"<span>{esc(m)}</span>" for m in ev.get("mots_dieses") or [])
-    tags = f'\n        <div class="tags">{tags}</div>' if tags else ""
-    return evenement_tete(ev, True) + f'''
-        <div class="txt">
+    return f'''<section class="section creme evenement" id="jms-2026">
+  <div class="wrap cote inverse">
+    <div>
+      <p class="quand">{esc(ev["nom"])}</p>
+      <h2>{esc(ev["theme"])}</h2>
+      {evenement_etat()}
+    </div>
+    <div class="texte">
 {paragraphes(ev.get("presentation"))}
-        </div>{tags}
-        <div class="btns" style="margin-top:28px"><a class="btn or" href="contact.html?objet=jms">Participer à la journée</a></div>
-      </div>
+      <p data-avant hidden><a class="bouton" href="contact.html?objet=jms">Participer à la journée</a></p>
     </div>
   </div>
 </section>
@@ -306,17 +321,16 @@ def evenement_programme():
     for e in etapes:
         fort = ' class="fort"' if e.get("temps_fort") else ""
         detail = f"<small>{esc(e['detail'])}</small>" if e.get("detail") else ""
-        lignes.append(f'      <li{fort}><span class="h num">{esc(e.get("heure"))}</span><span class="s">{esc(e.get("titre"))}{detail}</span></li>')
-    note = f'\n      <p class="note-prog">{esc(ev["programme_note"])}</p>' if ev.get("programme_note") else ""
-    return f'''<section class="strate programme-jms bande">
-  <div class="wrap grille">
-    <div class="monte-in">
-      <p class="rubrique">Programme de la journée</p>
-      <h2 class="h2">Une journée pour comprendre, apprendre et agir.</h2>{note}
+        lignes.append(f'      <div{fort}><dt class="num">{esc(e.get("heure"))}</dt><dd>{esc(e.get("titre"))}{detail}</dd></div>')
+    note = f'\n      <p class="discret">{esc(ev["programme_note"])}</p>' if ev.get("programme_note") else ""
+    return f'''<section class="section">
+  <div class="wrap cote">
+    <div class="texte">
+      <h2>Programme de la journée</h2>{note}
     </div>
-    <ol class="deroule monte-in">
+    <dl class="horaires">
 ''' + "\n".join(lignes) + '''
-    </ol>
+    </dl>
   </div>
 </section>
 '''
@@ -333,23 +347,17 @@ def evenement_medias():
     bloc_affiche = ""
     if affiche:
         alt = ev.get("description_affiche") or f"Affiche : {ev.get('nom', '')}"
-        bloc_affiche = (f'\n    <figure class="affiche monte-in"><a href="{attr(affiche)}" data-agrandir data-legende="{attr(alt)}">'
+        bloc_affiche = (f'\n    <figure class="affiche"><a href="{attr(affiche)}" data-agrandir data-legende="{attr(alt)}">'
                         f'<img src="{attr(affiche)}" alt="{attr(alt)}" loading="lazy"></a></figure>')
-    titre = esc(ev.get("titre_medias")) or "La journée en images."
+    titre = esc(ev.get("titre_medias")) or "La journée en images"
     contenu = ""
     if photos:
-        contenu += f"\n    <div class=\"monte-in\">{photos}</div>"
+        contenu += f"\n    {photos}"
     if videos_ev:
-        contenu += f"\n    <div class=\"monte-in\">{videos_ev}</div>"
-    classe = " avec-affiche" if affiche else ""
-    return f'''<section class="strate alt medias-ev bande">
-  <div class="wrap{classe}">
-    <div class="tete monte-in">
-      <p class="rubrique">{esc(ev.get("nom"))} · Photos et vidéos</p>
-      <h2 class="h2">{titre}</h2>
-    </div>{bloc_affiche}
-    <div class="medias-corps">{contenu}
-    </div>
+        contenu += f"\n    {videos_ev}"
+    return f'''<section class="section">
+  <div class="wrap">
+    <h2>{titre}</h2>{bloc_affiche}{contenu}
   </div>
 </section>
 '''
@@ -440,30 +448,31 @@ def compte_medias(fiche):
 
 def carte_actualite(a):
     photo, alt = couverture(a)
-    classe = "actu photo monte-in" if photo else "actu monte-in"
     img = f'\n        <img src="{attr(photo)}" alt="{attr(a.get("description_photo") or alt)}" loading="lazy">' if photo else ""
-    quand = esc(a.get("etiquette")) or date_texte(a["date"])
-    citation = f'\n        <blockquote>« {esc(a["citation"])} »</blockquote>' if a.get("citation") else ""
-    resume = f'\n        <p>{esc(a["resume"])}</p>' if a.get("resume") else ""
+    quand = date_texte(a["date"]) + (f", {esc(a['etiquette'])}" if a.get("etiquette") else "")
+    citation = f'\n          <blockquote>« {esc(a["citation"])} »</blockquote>' if a.get("citation") else ""
+    resume = f'\n          <p>{esc(a["resume"])}</p>' if a.get("resume") else ""
     nb = compte_medias(a)
-    nb = f'\n        <p class="nb-medias">{nb}</p>' if nb else ""
-    liens = []
+    nb = f'\n          <p class="discret">{nb}</p>' if nb else ""
+    titre, liens = esc(a["titre"]), []
     if a["page"]:
         texte = "Lire l'article" if a["corps"] else "Voir les photos et vidéos"
-        liens.append(f'<a class="lien-fleche" href="{a["page"]}.html">{texte}</a>')
+        liens.append(f'<a class="suite" href="{a["page"]}.html">{texte}</a>')
     if a.get("lien_texte") and a.get("lien_adresse"):
-        liens.append(f'<a class="lien-fleche" href="{attr(a["lien_adresse"])}">{esc(a["lien_texte"])}</a>')
-    pied_carte = f'\n        <p>{" ".join(liens)}</p>' if liens else ""
-    return f'''      <article class="{classe}">{img}
-        <p class="quand">{quand}</p>
-        <h3>{esc(a["titre"])}</h3>{citation}{resume}{nb}{pied_carte}
+        liens.append(f'<a class="suite" href="{attr(a["lien_adresse"])}">{esc(a["lien_texte"])}</a>')
+    pied_carte = f'\n          <p>{" ".join(liens)}</p>' if liens else ""
+    return f'''      <article class="actu{" avec-photo" if photo else ""}">{img}
+        <div class="corps">
+          <p class="quand">{quand}</p>
+          <h3>{titre}</h3>{resume}{citation}{nb}{pied_carte}
+        </div>
       </article>'''
 
 
-def actualites():
+def actualites(limite=None):
     if not ACTUS:
-        return '      <p class="actu">Les prochaines actualités arrivent bientôt.</p>'
-    return "\n".join(carte_actualite(a) for a in ACTUS)
+        return '      <p>Les prochaines actualités arrivent bientôt.</p>'
+    return "\n".join(carte_actualite(a) for a in ACTUS[:limite])
 
 
 def texte_riche(corps):
@@ -488,11 +497,11 @@ def page_fiche(m, corps_html, fiche, avant="", apres="", retour=("actualites", "
         blocs += f'\n    <section class="bloc-medias" aria-label="Vidéos"><h2>En vidéo</h2>{vids}</section>'
     lien_sup = ""
     if fiche.get("lien_texte") and fiche.get("lien_adresse"):
-        lien_sup = f' <a class="lien-fleche" href="{attr(fiche["lien_adresse"])}">{esc(fiche["lien_texte"])}</a>'
-    corps = f'''<article class="strate texte-legal article bande">
-  <div class="wrap">
+        lien_sup = f' <a class="suite" href="{attr(fiche["lien_adresse"])}">{esc(fiche["lien_texte"])}</a>'
+    corps = f'''<article class="section article" style="padding-top:0">
+  <div class="wrap lecture">
 {avant}{corps_html}{blocs}{apres}
-    <p class="retour"><a class="lien-fleche" href="{lien(retour[0])}">{retour[1]}</a>{lien_sup}</p>
+    <p><a class="suite" href="{lien(retour[0])}">{retour[1]}</a>{lien_sup}</p>
   </div>
 </article>'''
     photo, _ = couverture(fiche)
@@ -505,11 +514,11 @@ def page_actualite(a):
     photo, _ = couverture(a)
     quand = esc(a.get("etiquette")) or date_texte(a["date"])
     m = {
-        "page": a["page"], "titre": a["titre"], "description": a.get("resume") or a["titre"], "suite": "actualites",
-        "hero": {"photo": photo or "img/arrosage-planche.jpg", "rubrique": "Actualités", "court": True,
-                 "parent": "actualites", "fil": esc(a["titre"]), "h1": [esc(a["titre"])], "chapo": esc(a.get("resume"))},
+        "page": a["page"], "titre": a["titre"], "description": a.get("resume") or a["titre"],
+        "hero": {"photo": photo, 
+                 "parent": "actualites", "fil": esc(a["titre"]), "h1": esc(a["titre"]), "chapo": esc(a.get("resume"))},
     }
-    citation = f'\n    <blockquote class="citation">« {esc(a["citation"])} »</blockquote>' if a.get("citation") else ""
+    citation = f'\n    <blockquote>« {esc(a["citation"])} »</blockquote>' if a.get("citation") else ""
     avant = f'    <p class="quand"><time datetime="{a["date"].isoformat()}">{quand}</time></p>{citation}\n'
     return page_fiche(m, texte_riche(a["corps"]), a, avant=avant)
 
@@ -540,48 +549,41 @@ def programmes():
     if not PROGS:
         return ""
     lignes = []
-    for i, p in enumerate(PROGS):
-        sous = f"<small>{esc(p['sous_titre'])}</small>" if p.get("sous_titre") else ""
-        badge = f'<span class="badge">{esc(p["badge"])}</span>' if p.get("badge") else ""
-        plus = f'<a class="lien-fleche" href="{p["page"]}.html">Découvrir le programme</a>' if p["page"] else ""
-        lignes.append(f'      <li class="monte-in"><span class="nom"><span class="num-p num">{i + 1:02d}</span>{esc(p["nom"])}{sous}</span>'
-                      f'<span class="info">{esc(p.get("resume"))}{badge}{logo(p)}{plus}</span></li>')
-    return '    <ol class="index">\n' + "\n".join(lignes) + "\n    </ol>"
+    for p in PROGS:
+        nom = f'<a href="{p["page"]}.html">{esc(p["nom"])}</a>' if p["page"] else esc(p["nom"])
+        sous = f'<p class="sous">{esc(p["sous_titre"])}</p>' if p.get("sous_titre") else ""
+        zone = f'<p class="zone">{esc(p["badge"])}</p>' if p.get("badge") else ""
+        lignes.append(f'      <li><div><h3>{nom}</h3>{sous}</div><div><p>{esc(p.get("resume"))}</p>{zone}</div>{logo(p)}</li>')
+    return '    <ul class="programmes">\n' + "\n".join(lignes) + "\n    </ul>"
 
 
 def carte_projet(p):
     photo, alt = couverture(p)
-    figure = f'<figure><img src="{attr(photo)}" alt="{attr(p.get("description_photo") or alt)}" loading="lazy"></figure>' if photo else ""
-    classe = "projets monte-in" if photo else "projets sans-photo monte-in"
-    programme = f"Projet · {esc(p['programme'])}" if p.get("programme") else "Projet"
-    logos = logo(p)
-    logos = f'\n        <div class="logos">{logos}</div>' if logos else ""
+    programme = f'<p class="discret">Programme {esc(p["programme"])}</p>' if p.get("programme") and p["programme"].lower() != p["nom"].lower() else ""
     nb = compte_medias(p)
-    nb = f'\n        <p class="nb-medias">{nb}</p>' if nb else ""
-    plus = f'\n        <p><a class="lien-fleche" href="{p["page"]}.html">Découvrir le projet</a></p>' if p["page"] else ""
-    return f'''    <div class="{classe}">
-      {figure}
-      <div class="corps">
-        <p class="rubrique">{programme}</p>
-        <h3>{esc(p["nom"])}</h3>
-        <p>{esc(p.get("resume"))}</p>{logos}{nb}{plus}
-      </div>
-    </div>'''
+    nb = f'<p class="discret">{nb}</p>' if nb else ""
+    plus = f'<p><a class="suite" href="{p["page"]}.html">Découvrir le projet</a></p>' if p["page"] else ""
+    texte = f'<h3>{esc(p["nom"])}</h3>{programme}<p>{esc(p.get("resume"))}</p>{nb}{plus}'
+    embleme = logo(p, "logo-projet")
+    if photo:
+        return (f'    <div class="projet">\n      <figure><img src="{attr(photo)}" alt="{attr(p.get("description_photo") or alt)}" loading="lazy"></figure>'
+                f'\n      <div>{embleme}{texte}</div>\n    </div>')
+    return f'    <div class="projet sans-photo">\n      <div>{embleme}</div>\n      <div>{texte}</div>\n    </div>'
 
 
 def projets():
     if not PROJS:
         return ""
-    return '    <div class="liste-projets">\n' + "\n".join(carte_projet(p) for p in PROJS) + "\n    </div>"
+    return "\n".join(carte_projet(p) for p in PROJS)
 
 
 def page_programme(p):
     photo, _ = couverture(p)
     m = {
-        "page": p["page"], "titre": p["nom"], "description": p.get("resume") or p["nom"], "suite": "programmes",
-        "hero": {"photo": photo or "img/restitution.jpg", "rubrique": "Programme", "court": True,
+        "page": p["page"], "titre": p["nom"], "description": p.get("resume") or p["nom"],
+        "hero": {"photo": photo, 
                  "parent": "programmes", "fil": esc(p["nom"]),
-                 "h1": [esc(p["nom"])] + ([f"<em>{esc(p['sous_titre'])}</em>"] if p.get("sous_titre") else []),
+                 "h1": esc(p["nom"]) + (f" : {esc(p['sous_titre'])}" if p.get("sous_titre") else ""),
                  "chapo": esc(p.get("resume"))},
     }
     tete = []
@@ -594,18 +596,18 @@ def page_programme(p):
     apres = ""
     if lies:
         cartes = "".join(
-            f'<li><a href="{q["page"] + ".html" if q["page"] else "programmes.html"}"><b>{esc(q["nom"])}</b><span>{esc(q.get("resume"))}</span></a></li>'
+            f'<li><a href="{q["page"] + ".html" if q["page"] else "programmes.html"}">{esc(q["nom"])}</a> : {esc(q.get("resume"))}</li>'
             for q in lies)
-        apres = f'\n    <section class="bloc-medias"><h2>Les projets du programme</h2><ul class="projets-lies">{cartes}</ul></section>'
+        apres = f'\n    <section class="bloc-medias"><h2>Les projets du programme</h2><ul>{cartes}</ul></section>'
     return page_fiche(m, texte_riche(p["corps"]), p, avant=avant, apres=apres, retour=("programmes", "Tous les programmes"))
 
 
 def page_projet(p):
     photo, _ = couverture(p)
     m = {
-        "page": p["page"], "titre": p["nom"], "description": p.get("resume") or p["nom"], "suite": "programmes",
-        "hero": {"photo": photo or "img/formatrices.jpg", "rubrique": "Projet", "court": True,
-                 "parent": "programmes", "fil": esc(p["nom"]), "h1": [esc(p["nom"])], "chapo": esc(p.get("resume"))},
+        "page": p["page"], "titre": p["nom"], "description": p.get("resume") or p["nom"],
+        "hero": {"photo": photo, 
+                 "parent": "programmes", "fil": esc(p["nom"]), "h1": esc(p["nom"]), "chapo": esc(p.get("resume"))},
     }
     tete = []
     parent = next((q for q in PROGS if str(q.get("nom", "")).lower() == str(p.get("programme", "")).strip().lower()), None)
@@ -635,35 +637,27 @@ def video_une():
     if d["type"] == "fichier":
         poster = f' poster="{attr(d["apercu"])}"' if d.get("apercu") else ""
         src = d["src"] if d.get("apercu") else d["src"] + "#t=0.5"
-        duree = f" · {esc(d['duree'])}" if d.get("duree") else ""
-        ecran = f'''      <div class="ecran{' vertical' if d.get('vertical') else ''} monte-in">
-        <video id="video-sols" playsinline preload="metadata"{poster} aria-label="{attr(d["alt"])}">
-          <source src="{attr(src)}" type="{d["mime"]}">
-        </video>
-        <button class="lire" id="lire" type="button" aria-label="Lire la vidéo"><span><svg viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z"/></svg></span><em>Regarder{duree}</em></button>
+        ecran = f'''<div class="ecran{' vertical' if d.get('vertical') else ''}">
+        <video controls playsinline preload="none"{poster} aria-label="{attr(d["alt"])}"><source src="{attr(src)}" type="{d["mime"]}"></video>
       </div>'''
     else:
-        ecran = f'      <div class="ecran-lien monte-in">{medias.cadre(d)}</div>'
+        ecran = medias.cadre(d)
     points = "".join(
-        f'\n          <li><span class="n">{i + 1}</span><div><b>{esc(pt.get("titre"))}</b>'
-        + (f'<span class="d">{esc(pt["detail"])}</span>' if pt.get("detail") else "") + "</div></li>"
-        for i, pt in enumerate(v.get("points") or []) if pt and pt.get("titre"))
-    points = f'\n        <ol class="gestes">{points}\n        </ol>' if points else ""
-    texte = f'\n        <p class="intro-txt">{esc(v["texte"])}</p>' if v.get("texte") else ""
-    return f'''    <div class="tete monte-in">
-      <p class="rubrique">En vidéo</p>
-      <h2 class="h2">{titre}</h2>
-    </div>
-    <div class="grille">
-{ecran}
-      <div class="monte-in">{texte}{points}
+        f'<li><b>{esc(pt.get("titre"))}</b>{esc(pt.get("detail"))}</li>'
+        for pt in v.get("points") or [] if pt and pt.get("titre"))
+    points = f'\n        <ul class="points">{points}</ul>' if points else ""
+    texte = f'\n        <p style="margin-top:16px">{esc(v["texte"])}</p>' if v.get("texte") else ""
+    return f'''    <div class="cote inverse">
+      {ecran}
+      <div>
+        <h2>{titre}</h2>{texte}{points}
       </div>
     </div>
 '''
 
 
 def videos():
-    return medias.videotheque(VIDEOS.get("videos"), numeros=True) or '<p class="intro-txt">De nouvelles vidéos arrivent bientôt.</p>'
+    return medias.videotheque(VIDEOS.get("videos")) or '<p>De nouvelles vidéos arrivent bientôt.</p>'
 
 
 def remplace_textes(texte):
@@ -684,15 +678,15 @@ def noms_programmes():
 
 def remplace_blocs(corps):
     blocs = {
-        "{{reseaux sombre}}": lambda: reseaux("sombre"),
-        "{{reseaux clair}}": lambda: reseaux("clair-r"),
-        "{{telephones contact}}": lambda: "".join(tel(n, "v num") for n in TELEPHONES),
+        "{{reseaux}}": reseaux,
+        "{{telephones contact}}": lambda: "".join(tel(n, "num") for n in TELEPHONES),
         "{{telephones texte}}": lambda: ", ".join(tel(n) for n in TELEPHONES),
         "{{evenement accueil}}": evenement_accueil,
         "{{evenement complet}}": evenement_complet,
         "{{evenement programme}}": evenement_programme,
         "{{evenement medias}}": evenement_medias,
         "{{actualites}}": actualites,
+        "{{actualites recentes}}": lambda: actualites(3),
         "{{programmes}}": programmes,
         "{{projets}}": projets,
         "{{video une}}": video_une,
@@ -768,9 +762,9 @@ def assemble(m, corps):
     # La page 404 peut être servie à n'importe quelle adresse : ses liens partent de la racine du site.
     base = f'<base href="{CHEMIN}">\n' if p == "404" else ""
     canon = "" if p == "404" else f'<link rel="canonical" href="{url}">'
-    intro = hero_page(m) if "hero" in m else ""
-    principal = dimensions(intro + "\n" + corps.strip() + "\n" + poursuivre(m))
-    return f'''<!doctype html>
+    intro = titre_page(m) if "hero" in m else ""
+    principal = dimensions(intro + "\n" + corps.strip())
+    return typographie(f'''<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -778,7 +772,7 @@ def assemble(m, corps):
 {base}<title>{html.escape(titre)}</title>
 <meta name="description" content="{desc}">
 {robots}{canon}
-<meta name="theme-color" content="#1C2916">
+<meta name="theme-color" content="#436336">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="DuSol">
@@ -790,27 +784,22 @@ def assemble(m, corps):
 <meta name="twitter:site" content="@DuSol_tg">
 <link rel="icon" type="image/png" href="logos/favicon.png">
 <link rel="apple-touch-icon" href="logos/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;display=swap">
+<link rel="preload" href="assets/polices/montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/dusol.css?v={VERSION}">
 {jsonld}
 </head>
 <body class="page-{p}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
 {SPRITE}
-{JEU}
-<div class="grain" aria-hidden="true"></div>
 {entete(p)}
 <main id="contenu" tabindex="-1">
 {principal}
 </main>
 {pied()}
-<button class="haut-page" id="haut" type="button" aria-label="Revenir en haut de la page"><img src="logos/embleme.png" alt="" width="58" height="58"><span class="fl" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 10V2M2.5 5.5L6 2l3.5 3.5"/></svg></span></button>
 <script src="assets/js/dusol.js?v={VERSION}" defer></script>
 </body>
 </html>
-'''
+''')
 
 
 def ecrit_fiches(fiches, prefixe, fabrique):
@@ -832,6 +821,9 @@ def main():
     fiches = ecrit_fiches(ACTUS, "actualite", page_actualite)
     fiches += ecrit_fiches(PROGS, "programme", page_programme)
     fiches += ecrit_fiches(PROJS, "projet", page_projet)
+    for ancienne in REDUITES.glob("*.webp"):
+        if ancienne.name not in REDUITES_UTILES:
+            ancienne.unlink()
     medias.enregistre_cache()
     adresses = [("" if p == "index" else p + ".html") for p, _ in PAGES if p != "404"] + fiches
     plan = "".join(f"  <url><loc>{URL}{a}</loc></url>\n" for a in adresses)

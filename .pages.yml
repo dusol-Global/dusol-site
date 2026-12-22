@@ -43,7 +43,7 @@ content:
       - name: etiquette
         label: Étiquette (facultatif)
         type: string
-        description: "Petit texte au-dessus du titre, par exemple « Graines d'Espoir ». Laissez vide pour afficher la date."
+        description: "Petit texte affiché après la date, par exemple « Graines d'Espoir »."
       - name: resume
         label: Résumé
         type: text
@@ -247,7 +247,7 @@ content:
         label: Début (heure de Lomé)
         type: date
         required: true
-        description: Sert au compte à rebours.
+        description: Sert à afficher le nombre de jours restants.
         options: { time: true, format: "yyyy-MM-dd'T'HH:mm" }
       - name: fin
         label: Fin (heure de Lomé)
@@ -417,7 +417,7 @@ content:
       - name: reseaux
         label: Réseaux sociaux
         type: object
-        description: Laissez une adresse vide pour afficher l'icône « bientôt disponible ».
+        description: Laissez une adresse vide pour ne pas afficher le réseau.
         fields:
           - { name: facebook, label: Facebook, type: string }
           - { name: linkedin, label: LinkedIn, type: string }

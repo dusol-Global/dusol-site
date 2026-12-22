@@ -23,7 +23,7 @@ Le menu de gauche affiche les rubriques que vous pouvez modifier :
 | **Actualités** | Les cartes « Le réseau en mouvement » de la page Actualités, et une page par article |
 | **Programmes** | La liste des programmes (page Programmes), et une page par programme |
 | **Projets** | Les projets présentés sous les programmes, et une page par projet |
-| **Événement à la une** | Le bloc de l'accueil, le compte à rebours, le programme de la journée, l'affiche, les photos et vidéos de l'événement |
+| **Événement à la une** | Le bloc de l'accueil, la date, le programme de la journée, l'affiche, les photos et vidéos de l'événement |
 | **Vidéos** | La grande vidéo de l'accueil et la vidéothèque « Nos autres vidéos » |
 | **Coordonnées et réseaux sociaux** | Courriel, téléphones et liens des réseaux, partout sur le site |
 
@@ -161,7 +161,7 @@ Le projet apparaît sur la page Programmes et dans la page de son programme.
 
 Rubrique **Événement à la une** :
 
-- **Nom, dates de début et de fin (heure de Lomé), lieu** : ils alimentent le compte à rebours.
+- **Nom, dates de début et de fin (heure de Lomé), lieu** : le site affiche seul « Dans 12 jours », puis le message en cours, puis le message de fin.
 - **Texte sur la page d'accueil** et **Texte sur la page Actualités** : laissez une ligne vide
   entre deux paragraphes.
 - **Programme** : une ligne par moment de la journée ; cochez *Temps fort* pour le mettre en valeur.
