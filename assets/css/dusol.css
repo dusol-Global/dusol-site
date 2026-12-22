@@ -44,6 +44,7 @@ p{margin:0}
 .main-semeur.on{opacity:1}
 .main-semeur .anneau{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(245,241,232,.9);background:rgba(23,17,10,.18);backdrop-filter:blur(2px);box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .main-semeur .anneau::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(223,168,81,.75);animation:tourne 9s linear infinite}
+@keyframes ouvre{from{opacity:0;transform:translateY(-10px)}}
 @keyframes tourne{to{transform:rotate(360deg)}}
 .main-semeur .graine{position:absolute;left:50%;top:50%;width:11px;height:15px;margin:-7.5px 0 0 -5.5px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 35% 30%,#F3CF8A,#DFA851 45%,#9A6A2C);transform:rotate(22deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .main-semeur.seme .anneau{transform:scale(.8)}
@@ -76,7 +77,7 @@ nav.main .cta a:hover{background:var(--creme);color:var(--profond)}
 @media (max-width:1180px){
   .menu-btn{display:block}
   nav.main{display:none;position:absolute;top:100%;left:0;right:0;background:var(--vert-nuit);border-top:1px solid var(--filet-sombre)}
-  nav.main.open{display:block}
+  nav.main.open{display:block;animation:ouvre .28s cubic-bezier(.2,.7,.2,1) both}
   nav.main ul{flex-direction:column;align-items:stretch;padding:8px max(20px,env(safe-area-inset-right,0px)) 22px max(20px,env(safe-area-inset-left,0px))}
   nav.main a{padding:15px 0;border-bottom:1px solid var(--filet-sombre);font-size:17px}
   nav.main .cta a{margin:16px 0 0;text-align:center;padding:14px}
@@ -86,7 +87,8 @@ nav.main .cta a:hover{background:var(--creme);color:var(--profond)}
 .hero{position:relative;min-height:min(920px,96vh);display:flex;align-items:flex-end;overflow:hidden;background:var(--profond)}
 .diapo{position:absolute;inset:0}
 .diapo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;transform:scale(1.08)}
-.diapo img.vue{opacity:1;animation:lent 9s ease-out both}
+.diapo img.vue,.diapo img.part{animation:lent 9s ease-out both}
+.diapo img.vue{opacity:1}
 @keyframes lent{from{transform:scale(1.14)}to{transform:scale(1.03)}}
 .hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:
   linear-gradient(180deg,rgba(23,17,10,.66) 0%,rgba(23,17,10,.12) 30%,rgba(23,17,10,.32) 56%,rgba(28,41,22,.97) 100%),
@@ -154,7 +156,7 @@ nav.main .cta a:hover{background:var(--creme);color:var(--profond)}
 .dom .corps{padding:26px 26px 28px;display:grid;gap:10px}
 .dom h3{font-size:24px;font-weight:800;letter-spacing:-.015em;line-height:1.1;color:var(--creme)}
 .dom p{font-size:15px;line-height:1.5;color:var(--sur-sombre-doux);max-height:0;opacity:0;overflow:hidden;transition:max-height .5s ease,opacity .4s}
-.dom:hover p,.dom:focus-within p{max-height:160px;opacity:1}
+.dom:hover p,.dom:focus-within p{max-height:var(--h,160px);opacity:1}
 @media (hover:none){.dom p{max-height:none;opacity:1}}
 @media (max-width:960px){.cartes{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.cartes{grid-template-columns:1fr}.dom{min-height:340px}.dom p{max-height:none;opacity:1}}
@@ -391,7 +393,7 @@ nav.main .cta a:hover{background:var(--creme);color:var(--profond)}
 .odd-detail .entre{animation:oddEntre .6s cubic-bezier(.2,.7,.2,1)}
 @keyframes oddEntre{from{opacity:0;transform:translateY(14px)}}
 .progression{position:absolute;left:8px;right:0;bottom:0;height:3px;background:rgba(245,241,232,.12)}
-.progression i{display:block;height:100%;width:0;background:var(--creme);opacity:.6}
+.progression i{display:block;height:100%;transform:scaleX(0);transform-origin:left;background:var(--creme);opacity:.6}
 .dix-sept{margin-top:28px;display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
 .dix-sept .cases{display:flex;gap:4px;flex-wrap:wrap}
 .dix-sept .cases span{width:26px;height:26px;border-radius:5px;background:var(--c);font-size:11px;font-weight:800;color:#fff;display:grid;place-items:center;opacity:.2}
@@ -554,6 +556,7 @@ footer.site .bas a{color:var(--sur-sombre-doux)}
 
 /* Retour en haut : l'emblème DuSol */
 .haut-page{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:67;width:58px;height:58px;border-radius:50%;border:0;padding:4px;background:transparent;cursor:pointer;opacity:0;transform:translateY(18px) scale(.8);transition:opacity .35s,transform .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.haut-page:not(.on)::before,.main-semeur:not(.on) .anneau::after{animation-play-state:paused}
 .haut-page.on{opacity:1;transform:none;pointer-events:auto}
 .haut-page img{width:100%;height:100%;filter:drop-shadow(0 0 7px rgba(245,241,232,.45)) drop-shadow(0 6px 12px rgba(0,0,0,.55));transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
 .haut-page::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px dashed rgba(223,168,81,.8);animation:tourne 14s linear infinite}
@@ -645,6 +648,7 @@ a.dom .plus{font-size:14px;font-weight:700;color:var(--or)}
 .carte-togo .reg{cursor:pointer;opacity:0;transform:translateY(-14px);transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1),filter .3s}
 .carte-togo.pousse .reg{opacity:1;transform:none}
 .carte-togo.pousse .reg:nth-of-type(2){transition-delay:.12s}.carte-togo.pousse .reg:nth-of-type(3){transition-delay:.24s}.carte-togo.pousse .reg:nth-of-type(4){transition-delay:.36s}.carte-togo.pousse .reg:nth-of-type(5){transition-delay:.48s}
+.carte-togo.prete .reg:nth-of-type(n){transition-delay:0s}
 .carte-togo .reg path{stroke:var(--vert-nuit);stroke-width:1.6;stroke-linejoin:round;transition:fill .3s}
 .carte-togo .reg.ppss path{fill:#6E8F4E}.carte-togo .reg.amb path{fill:#4F6A3B}.carte-togo .reg.siege path{fill:#8A6A3C}
 .carte-togo .reg:hover path,.carte-togo .reg.choisie path{fill:var(--or)}
@@ -760,6 +764,7 @@ a.dom .plus{font-size:14px;font-weight:700;color:var(--or)}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--or);color:var(--or);display:grid;place-items:center;font-size:22px;font-weight:600;transition:transform .3s,background .3s,color .3s}
 .faq details[open] summary::after{transform:rotate(45deg);background:var(--or);color:var(--profond)}
+.faq details[open] p{animation:apparait .4s cubic-bezier(.2,.7,.2,1) both}
 .faq details p{padding:0 0 24px;color:var(--sur-sombre-doux);max-width:70ch}
 .faq details a{color:var(--or)}
 
