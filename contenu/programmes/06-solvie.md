@@ -1,5 +1,6 @@
 ---
 nom: SolVie
+sous_titre: Programme DuSol Togo
 ordre: 6
-resume: Ce programme sera présenté prochainement.
+resume: Présentation à venir.
 ---

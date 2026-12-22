@@ -1,27 +1,27 @@
 # Événement « À la une », affiché sur l'accueil et la page Actualités et vidéos.
 nom: Journée mondiale des sols 2026
 afficher_accueil: true
-debut: 2026-12-19T07:00
-fin: 2026-12-19T17:00
-date_affichee: Samedi 19 décembre 2026
+debut: 2026-12-12T07:00
+fin: 2026-12-12T17:00
+date_affichee: Samedi 12 décembre 2026
 lieu: Amphi, Unipod Togo
 message_en_cours: C’est aujourd’hui, à l’Amphi d’Unipod Togo.
-message_termine: L’édition 2026 a eu lieu le 19 décembre. Merci à toutes et à tous.
-theme: "Des sols vivants, des terres résilientes : agir contre la dégradation physique de nos sols"
+message_termine: L’édition 2026 a eu lieu le 12 décembre. Merci à toutes et à tous.
+theme: "Des sols vivants, des terres résilientes : agir contre la dégradation physique de nos sols."
 resume_accueil: |-
-  Compaction, érosion, perte de matière organique : la journée était consacrée à la dégradation physique des sols, avec une conférence, un panel, des ateliers pratiques et une exposition.
+  La Journée mondiale des sols est célébrée chaque 5 décembre. Pour son édition 2026, DuSol donne rendez-vous le samedi 12 décembre à Lomé : experts, jeunes, productrices, institutions et partenaires se retrouveront autour d'une conférence, d'un panel, de deux ateliers pratiques et d'une exposition.
 
-  Elle mettait à l'honneur le voandzou, ou pois bambara, une légumineuse résiliente de l'agriculture familiale.
+  Cette édition met à l'honneur le voandzou, ou pois bambara, une légumineuse résiliente au service des sols et de l'agriculture familiale.
 presentation: |-
-  Célébrée chaque 5 décembre sous l'égide des Nations Unies, la Journée mondiale des sols rappelle que notre alimentation, notre climat et notre biodiversité dépendent de sols sains. DuSol a organisé son édition 2026 le samedi 19 décembre, à l'Amphi d'Unipod Togo.
+  Célébrée chaque 5 décembre sous l'égide des Nations Unies, la Journée mondiale des sols rappelle que des sols sains sont la base de notre alimentation, de notre climat et de notre biodiversité. DuSol organise son édition 2026 le samedi 12 décembre, à l'Amphi d'Unipod Togo.
 
-  Compaction, érosion, perte de matière organique : la journée s'adressait aux experts, aux jeunes, aux productrices, aux institutions et aux partenaires, pour comprendre la dégradation physique des sols et partager des solutions.
+  Compaction, érosion, perte de matière organique : la journée réunira experts, jeunes, productrices, institutions et partenaires pour comprendre la dégradation physique des sols et partager des solutions concrètes.
 mots_dieses:
   - "#JMS2026"
   - "#JournéeMondialeDesSols"
   - "#WorldSoilDay"
   - "#DuSol"
-programme_note: Programme tel qu'annoncé avant la journée.
+programme_note: Programme prévisionnel, susceptible d'évoluer.
 programme:
   - heure: 07 h 00
     titre: Accueil des participants et ouverture de l'exposition

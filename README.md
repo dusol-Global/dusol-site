@@ -33,7 +33,7 @@ Photos et vidéos se chargent directement depuis l'éditeur.
 | Actualités | Cartes de la page Actualités ; une page par actualité qui a un texte, des photos ou des vidéos | `contenu/actualites/*.md` |
 | Programmes | Liste de la page Programmes ; une page par programme détaillé | `contenu/programmes/*.md` |
 | Projets | Projets de la page Programmes et de la page de leur programme ; une page par projet détaillé | `contenu/projets/*.md` |
-| Événement à la une | Bloc de l'accueil, date et état (à venir, en cours, terminé), programme, affiche, photos et vidéos | `contenu/donnees/evenement.yml` |
+| Événement à la une | Bloc de l'accueil, compte à rebours, programme, affiche, photos et vidéos | `contenu/donnees/evenement.yml` |
 | Vidéos | Vidéo principale (accueil, Actualités) et vidéothèque | `contenu/donnees/videos.yml` |
 | Coordonnées et réseaux sociaux | Courriel, téléphones, liens des réseaux, partout sur le site | `contenu/donnees/site.yml` |
 
@@ -48,15 +48,13 @@ Une fiche cochée « Brouillon » n'est pas publiée.
 Les pages à la racine sont **générées** : ne les modifiez pas directement.
 
 - Textes des pages : `contenu/pages/<page>.html`. La première ligne contient les informations de
-  la page (titre, description, photo d'en-tête). Les repères `{{...}}` sont remplacés
+  la page (titre, description, photo d'en-tête, page suivante). Les repères `{{...}}` sont remplacés
   par les contenus de l'éditeur visuel.
 - En-tête, menu, pied de page, métadonnées et rendu des contenus : `outils/construire.py`.
 - Photos, galeries, lecteurs vidéo et images d'aperçu : `outils/medias.py`
   (aperçus des vidéos chargées tirés avec ffmpeg, installé par l'action GitHub).
-- Copies allégées des photos pour les téléphones : créées à la construction dans `medias/reduites/`.
-- Police Montserrat (licence OFL) : `assets/polices/`.
 - Champs de l'éditeur visuel : `.pages.yml`.
-- Styles : `assets/css/dusol.css`. Comportements (menu, carte, formulaires, vidéos, photos agrandies) : `assets/js/dusol.js`.
+- Styles : `assets/css/dusol.css`. Comportements (jeu de semis, carte, ODD, module de don…) : `assets/js/dusol.js`.
 
 Pour vérifier en local :
 
@@ -86,7 +84,7 @@ Carte du Togo : limites régionales geoBoundaries, d'après © contributeurs d'O
 ## À compléter
 
 - Adresses Instagram et TikTok (rubrique « Coordonnées et réseaux sociaux »).
-- Moyens de paiement pour les dons (le formulaire prépare aujourd'hui un courriel).
+- Coûts unitaires du module de don (`CAUSES` dans `assets/js/dusol.js`), aujourd'hui indicatifs.
 - Présentation du programme SolVie, titres et images d'aperçu des vidéos Facebook (rubrique « Vidéos »).
 
 ## Publication avec GitHub Pages

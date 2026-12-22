@@ -1,22 +1,23 @@
-<!--{"titre": "Contact", "description": "Contactez DuSol Togo à Lomé : partenariats, demandes d'intervention, dons et presse. Courriel : {{courriel}}.", "partage": "img/formatrices.jpg", "hero": {"h1": "Contact", "chapo": "Une question, un projet de partenariat, une demande d'intervention : écrivez à l'équipe de DuSol Togo."}}-->
-<section class="section" style="padding-top:0">
-  <div class="wrap cote">
-    <div>
-      <h2>Coordonnées</h2>
-      <dl class="coordonnees">
-        <div><dt>Courriel</dt><dd><a id="c-mail" href="mailto:{{courriel}}">{{courriel}}</a><button class="copier" type="button" data-copie="c-mail">Copier l'adresse</button></dd></div>
-        <div><dt>Téléphone</dt><dd>{{telephones contact}}</dd></div>
-        <div><dt>Siège</dt><dd>{{siege}}</dd></div>
-        <div><dt>Réseaux sociaux</dt><dd>{{reseaux}}</dd></div>
-      </dl>
-    </div>
-    <form class="formulaire" id="form-contact" data-courriel="{{courriel}}" novalidate>
-      <h2>Écrire un message</h2>
-      <div class="duo">
-        <div><label for="fc-nom">Nom et prénom</label><input id="fc-nom" name="nom" type="text" autocomplete="name" required></div>
-        <div><label for="fc-org">Organisation <span>(facultatif)</span></label><input id="fc-org" name="organisation" type="text" autocomplete="organization"></div>
+<!--{"titre": "Contact", "description": "Contactez DuSol Togo à Lomé : partenariats, demandes d'intervention, Journée mondiale des sols, dons et presse. Courriel : {{courriel}}.", "partage": "img/formatrices.jpg", "hero": {"photo": "img/formatrices.jpg", "rubrique": "Contact", "court": true, "h1": ["Parlons", "de <em>vos sols.</em>"], "chapo": "Une question, un projet de partenariat, une demande d'intervention ? L'équipe de DuSol Togo vous répond."}}-->
+<section class="strate contact bande">
+  <div class="wrap grille">
+    <div class="monte-in">
+      <p class="rubrique">DuSol Togo</p>
+      <h2 class="h2" style="font-size:clamp(30px,3.4vw,46px)">Nos coordonnées</h2>
+      <div class="coord" style="margin-top:28px">
+        <div><span class="k">Courriel</span><a class="v" id="c-mail" href="mailto:{{courriel}}">{{courriel}}</a><button class="copier" type="button" data-copie="c-mail">Copier</button></div>
+        <div><span class="k">Téléphone</span>{{telephones contact}}</div>
+        <div><span class="k">Siège</span><span class="v">{{siege}}</span></div>
+        <div><span class="k">Suivez-nous</span>{{reseaux clair}}</div>
       </div>
-      <div><label for="fc-objet">Objet</label>
+    </div>
+    <form class="form-contact monte-in" id="form-contact" data-courriel="{{courriel}}" novalidate>
+      <h2>Écrivez-nous</h2>
+      <div class="duo">
+        <div class="ch"><label for="fc-nom">Nom et prénom</label><input id="fc-nom" name="nom" type="text" autocomplete="name" required></div>
+        <div class="ch"><label for="fc-org">Organisation <span>(facultatif)</span></label><input id="fc-org" name="organisation" type="text" autocomplete="organization"></div>
+      </div>
+      <div class="ch"><label for="fc-objet">Objet</label>
         <select id="fc-objet" name="objet">
           <option value="ambassadeur">Devenir ambassadeur</option>
           <option value="partenaire">Partenariat</option>
@@ -27,11 +28,11 @@
           <option value="autre" selected>Autre demande</option>
         </select>
       </div>
-      <div><label for="fc-message">Message</label><textarea id="fc-message" name="message" required></textarea></div>
-      <p class="erreur" id="fc-erreur" role="alert" hidden>Indiquez votre nom et votre message avant d'envoyer.</p>
-      <button class="bouton" type="submit">Envoyer depuis ma messagerie</button>
-      <p class="confirmation" id="fc-ok" role="status" hidden>Votre messagerie s'ouvre avec le message prêt à partir. Si rien ne se passe, écrivez à {{courriel}}.</p>
-      <p class="discret">Le bouton ouvre votre messagerie. Le site n'enregistre aucune donnée.</p>
+      <div class="ch"><label for="fc-message">Message</label><textarea id="fc-message" name="message" required></textarea></div>
+      <p class="erreur" id="fc-erreur" role="alert" hidden>Merci d'indiquer votre nom et votre message.</p>
+      <button type="submit">Préparer mon courriel</button>
+      <p class="ok" id="fc-ok" role="status" hidden>Votre messagerie s'ouvre avec votre message prêt à envoyer. Si rien ne se passe, écrivez-nous à {{courriel}}.</p>
+      <p class="info">Ce formulaire ouvre votre messagerie : aucune donnée n'est enregistrée par le site.</p>
     </form>
   </div>
 </section>
